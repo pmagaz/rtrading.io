@@ -249,99 +249,121 @@ a{color:#EEF2F8}a:hover{color:#AFFC41}
   var easeOutCubic = function (v) { return 1 - Math.pow(1 - v, 3); };
   var t0 = performance.now();
 
-  /* ---------- 0. Logo is written by code falling inside it, like a screen ---------- */
+  /* ---------- 0. Logo builds itself: candle rain, implosion or particles, picked at random ---------- */
 
-  (function rainLogo() {
+  // Same three animations as the algo_web logo (its rt_logo_anim): candles rain
+  // down and write the mark, the mark's tiles fly in and snap together with a
+  // ring burst, or a cloud of dots spirals in. Each hands over to the crisp SVG.
+  (function logoAnim() {
     var link = document.querySelector('.fx-logo');
     var logo = link.querySelector('.fx-logo-svg');
     var reveal = function () { logo.classList.add('is-ready'); };
 
-    var SIZE = 84;           // rendered logo, CSS px; the rain never leaves this box
+    var SIZE = logo.getBoundingClientRect().width || 84;  // rendered logo, CSS px
     var RADIUS = SIZE * 20 / 172;  // the mark's corner radius at this size
-    var CELL = 6;            // one glyph cell, CSS px (12 x 12 over the mark)
-    var GLYPHS = '0123456789+-.%$<>=|ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉ';
-    var FILL_MS = 340;       // a written cell goes from glyph to solid pixel
-    var SCAN_MS = 650;       // a last scan line resolves the blocks into the crisp mark
-    var SOFT = CELL * 2.5;   // height of the scan's soft edge, px
-
+    var CELLS = 14;                // sample grid over the mark
+    var CELL = SIZE / CELLS;
+    var SPEED = 1.13;              // global pace, as in algo_web
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var linkRect = link.getBoundingClientRect();
-    var logoRect = logo.getBoundingClientRect();
-    var cells = SIZE / CELL;
 
-    var canvas = document.createElement('canvas');
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.width = SIZE * dpr;
-    canvas.height = SIZE * dpr;
-    canvas.style.cssText =
-      'position:absolute;pointer-events:none;width:' + SIZE + 'px;height:' + SIZE + 'px;' +
-      'left:' + (logoRect.left - linkRect.left) + 'px;' +
-      'top:' + (logoRect.top - linkRect.top) + 'px;';
-    var ctx = canvas.getContext('2d');
-    if (!ctx) return reveal();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Keep the rain inside the mark's rounded square.
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(0, 0, SIZE, SIZE, RADIUS); else ctx.rect(0, 0, SIZE, SIZE);
-    ctx.clip();
-    link.appendChild(canvas);
+    var markupAt = function (px) {
+      var m = new XMLSerializer().serializeToString(logo);
+      if (m.indexOf('xmlns=') < 0) m = m.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+      if (px) m = m.replace(/width="[^"]*"/, 'width="' + px + '"').replace(/height="[^"]*"/, 'height="' + px + '"');
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(m);
+    };
+    var loadImg = function (px, done) {
+      var img = new Image();
+      img.onerror = reveal;
+      img.onload = function () { done(img); };
+      img.src = markupAt(px);
+    };
 
-    var markup = new XMLSerializer().serializeToString(logo);
-    if (markup.indexOf('xmlns=') < 0) markup = markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-    var img = new Image();
-    img.onerror = function () { canvas.remove(); reveal(); };
-    img.onload = function () {
-      var sample = document.createElement('canvas');
-      sample.width = cells;
-      sample.height = cells;
-      var sctx = sample.getContext('2d', { willReadFrequently: true });
-      sctx.imageSmoothingQuality = 'high';
-      sctx.drawImage(img, 0, 0, cells, cells);
-      var data = sctx.getImageData(0, 0, cells, cells).data;
+    // Sample the mark into CELLS x CELLS cells (with their colour).
+    var sample = function (done) {
+      loadImg(0, function (img) {
+        var s = document.createElement('canvas');
+        s.width = CELLS; s.height = CELLS;
+        var sctx = s.getContext('2d', { willReadFrequently: true });
+        sctx.imageSmoothingQuality = 'high';
+        sctx.drawImage(img, 0, 0, CELLS, CELLS);
+        done(sctx.getImageData(0, 0, CELLS, CELLS).data);
+      });
+    };
+    var solidAt = function (data, q) { return data[q + 3] >= 128 && data[q] + data[q + 1] + data[q + 2] >= 120; };
 
-      var glyph = function () { return GLYPHS[(Math.random() * GLYPHS.length) | 0]; };
+    var makeCanvas = function (pad, clip) {
+      var W = SIZE + pad * 2;
+      var lr = logo.getBoundingClientRect(), rr = link.getBoundingClientRect();
+      var canvas = document.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      canvas.width = W * dpr; canvas.height = W * dpr;
+      canvas.style.cssText = 'position:absolute;pointer-events:none;width:' + W + 'px;height:' + W + 'px;' +
+        'left:' + (lr.left - rr.left - pad) + 'px;top:' + (lr.top - rr.top - pad) + 'px;z-index:2;';
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.translate(pad, pad);
+      if (clip) {
+        // Keep the effect inside the mark's rounded square.
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(0, 0, SIZE, SIZE, RADIUS); else ctx.rect(0, 0, SIZE, SIZE);
+        ctx.clip();
+      }
+      link.appendChild(canvas);
+      return { canvas: canvas, ctx: ctx, W: W };
+    };
 
-      // Every column rains several drops. Each drop writes some of the cells it passes;
-      // the last one writes whatever is left, so the mark builds up over a few waves.
+    // A candle as fractions of its cell: karakasa, inverted karakasa,
+    // marubozu or wicks both ways, each with its own range.
+    var candle = function () {
+      var rnd = function (a, b) { return a + Math.random() * (b - a); };
+      var span = rnd(.45, .95), hi = rnd(0, 1 - span), lo = hi + span;
+      var kind = Math.random(), top, bot;
+      if (kind < .25) { top = hi + span * rnd(0, .05); bot = top + span * rnd(.18, .3); }
+      else if (kind < .45) { bot = lo - span * rnd(0, .05); top = bot - span * rnd(.18, .3); }
+      else if (kind < .7) { top = hi; bot = lo; }
+      else { top = hi + span * rnd(.12, .35); bot = lo - span * rnd(.12, .35); }
+      return { hi: hi, lo: lo, top: top, bot: bot };
+    };
+
+    // Candles fall down every column; each drop writes some of the cells it
+    // passes, the last one writes whatever is left, then a scan line resolves
+    // the blocks into the crisp mark.
+    var rain = function (data) {
+      var made = makeCanvas(0, true);
+      if (!made) return reveal();
+      var canvas = made.canvas, ctx = made.ctx;
+      var FILL_MS = 340, SCAN_MS = 650, SOFT = CELL * 2.5;
       var columns = [];
-      for (var c = 0; c < cells; c++) {
-        var glyphs = [], paint = [];
-        for (var r = 0; r < cells; r++) {
-          glyphs.push(glyph());
-          var q = (r * cells + c) * 4;
-          var solid = data[q + 3] >= 128 && data[q] + data[q + 1] + data[q + 2] >= 120;
-          paint.push(solid ? { rgb: data[q] + ' ' + data[q + 1] + ' ' + data[q + 2], at: null } : null);
+      for (var c = 0; c < CELLS; c++) {
+        var candles = [], paint = [];
+        for (var r = 0; r < CELLS; r++) {
+          candles.push(candle());
+          var q = (r * CELLS + c) * 4;
+          paint.push(solidAt(data, q) ? { rgb: data[q] + ' ' + data[q + 1] + ' ' + data[q + 2], at: null } : null);
         }
         var drops = [], count = 3 + (Math.random() * 2 | 0), at = Math.random() * 220;
         for (var k = 0; k < count; k++) {
           drops.push({
             delay: at,
-            speed: 0.15 + Math.random() * 0.12,         // px per ms
-            length: 3 + (Math.random() * 5 | 0),        // trail, in cells
-            odds: (k + 1) / count,                      // chance to write a cell it passes
+            speed: (0.15 + Math.random() * 0.12) * SIZE / 84,  // px per ms
+            length: 3 + (Math.random() * 5 | 0),               // trail, in cells
+            odds: (k + 1) / count,                             // chance to write a cell it passes
             passed: -1,
           });
           at += 150 + Math.random() * 130;
         }
-        columns.push({ glyphs: glyphs, paint: paint, drops: drops });
+        columns.push({ candles: candles, paint: paint, drops: drops });
       }
-
-      var written = columns.reduce(function (n, col) {
-        return n + col.paint.filter(Boolean).length;
-      }, 0);
+      var written = columns.reduce(function (n, col) { return n + col.paint.filter(Boolean).length; }, 0);
       var begin = performance.now();
       var revealed = false;
 
-      ctx.font = '600 ' + (CELL + 1) + "px 'JetBrains Mono', ui-monospace, monospace";
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
       (function tick(now) {
-        var t = now - begin;
+        var t = (now - begin) * SPEED;
         var settled = 0;
         ctx.clearRect(0, 0, SIZE, SIZE);
-
-        // Once written, a scan line sweeps down; everything above it gives way to the SVG beneath.
         var scan = revealed === false ? 0 : clamp01((t - revealed) / SCAN_MS);
         // Starts briskly and lands softly, so the hand-over to the final mark has no snap.
         var eased = 1 - Math.pow(1 - scan, 2.2);
@@ -350,51 +372,48 @@ a{color:#EEF2F8}a:hover{color:#AFFC41}
 
         columns.forEach(function (col, c) {
           var cx = c * CELL + CELL / 2;
-
           // Heads move in whole cells, like a terminal printing rows.
           col.drops.forEach(function (drop) {
             drop.head = Math.floor((t - drop.delay) * drop.speed / CELL);
-            for (var r = drop.passed + 1; r <= Math.min(drop.head, cells - 1); r++) {
+            for (var r = drop.passed + 1; r <= Math.min(drop.head, CELLS - 1); r++) {
               var cell = col.paint[r];
               if (cell && cell.at === null && Math.random() < drop.odds) cell.at = t;
             }
-            drop.passed = Math.max(drop.passed, Math.min(drop.head, cells - 1));
+            drop.passed = Math.max(drop.passed, Math.min(drop.head, CELLS - 1));
           });
-
           col.paint.forEach(function (cell, r) {
             if (!cell || cell.at === null) return;
             var f = clamp01((t - cell.at) / FILL_MS);
-            // Hand over to the SVG while the last cells are still filling, so the blocky stage never sits.
             if (f >= 0.5) settled++;
             var k = keep(r * CELL + CELL / 2);
             if (k <= 0) return;
             ctx.fillStyle = 'rgb(' + cell.rgb + ' / ' + ((0.15 + 0.85 * f) * k).toFixed(2) + ')';
             ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
           });
-
           col.drops.forEach(function (drop) {
-            if (drop.head < 0 || drop.head - drop.length >= cells) return;
+            if (drop.head < 0 || drop.head - drop.length >= CELLS) return;
             for (var i = 0; i <= drop.length; i++) {
               var row = drop.head - i;
-              if (row < 0 || row >= cells) continue;
-              if (Math.random() < 0.06) col.glyphs[row] = glyph();
+              if (row < 0 || row >= CELLS) continue;
+              if (Math.random() < 0.06) col.candles[row] = candle();
               var alpha = (1 - i / (drop.length + 1)) * keep(row * CELL + CELL / 2);
               if (alpha <= 0) continue;
               var lit = col.paint[row] && col.paint[row].at !== null;
               if (i === 0) {
                 ctx.shadowColor = '#AFFC41';
                 ctx.shadowBlur = lit ? 0 : 6;
-                ctx.fillStyle = lit
-                  ? 'rgb(7 13 26 / ' + (alpha * 0.85).toFixed(2) + ')'
-                  : 'rgb(238 242 248 / ' + alpha.toFixed(2) + ')';
+                ctx.fillStyle = lit ? 'rgb(7 13 26 / ' + (alpha * 0.85).toFixed(2) + ')'
+                                    : 'rgb(238 242 248 / ' + alpha.toFixed(2) + ')';
               } else {
                 ctx.shadowBlur = 0;
-                // Over a written cell the code reads as dark text on the green, like a lit screen.
-                ctx.fillStyle = lit
-                  ? 'rgb(7 13 26 / ' + (alpha * 0.6).toFixed(2) + ')'
-                  : 'rgb(122 240 78 / ' + (alpha * 0.85).toFixed(2) + ')';
+                // Over a written cell the candles read dark on the green, like a lit screen.
+                ctx.fillStyle = lit ? 'rgb(7 13 26 / ' + (alpha * 0.6).toFixed(2) + ')'
+                                    : 'rgb(122 240 78 / ' + (alpha * 0.85).toFixed(2) + ')';
               }
-              ctx.fillText(col.glyphs[row], cx, row * CELL + CELL / 2);
+              var kc = col.candles[row], y0 = row * CELL;
+              var bw = CELL * .55, ww = Math.max(.5, CELL * .1);
+              ctx.fillRect(cx - ww / 2, y0 + kc.hi * CELL, ww, (kc.lo - kc.hi) * CELL);
+              ctx.fillRect(cx - bw / 2, y0 + kc.top * CELL, bw, (kc.bot - kc.top) * CELL);
             }
             ctx.shadowBlur = 0;
           });
@@ -403,13 +422,11 @@ a{color:#EEF2F8}a:hover{color:#AFFC41}
         if (revealed !== false) {
           // The scan line itself: a thin glow that dims as it reaches the bottom.
           var glow = ctx.createLinearGradient(0, scanY - SOFT, 0, scanY + 1);
-          var strength = (0.55 * (1 - eased * 0.7)).toFixed(2);
           glow.addColorStop(0, 'rgb(175 252 65 / 0)');
-          glow.addColorStop(1, 'rgb(238 242 248 / ' + strength + ')');
+          glow.addColorStop(1, 'rgb(238 242 248 / ' + (0.55 * (1 - eased * 0.7)).toFixed(2) + ')');
           ctx.fillStyle = glow;
           ctx.fillRect(0, scanY - SOFT, SIZE, SOFT + 1);
         }
-
         if (revealed === false && (settled >= written || t > 3000)) {
           // The SVG sits under the blocks at full opacity; the scan uncovers it.
           revealed = t;
@@ -420,9 +437,125 @@ a{color:#EEF2F8}a:hover{color:#AFFC41}
         canvas.remove();
       })(begin);
     };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
-  })();
 
+    // Reversed explosion: the real mark is cut into tiles (rendered at device
+    // resolution, never pixelated) that fly in from around it, spinning, and
+    // snap together; a green ring bursts out as they land.
+    var implode = function () {
+      var px = Math.round(SIZE * dpr);
+      loadImg(px, function (img) {
+        var pad = SIZE * 1.2;
+        var made = makeCanvas(pad, false);
+        if (!made) return reveal();
+        var canvas = made.canvas, ctx = made.ctx, W = made.W;
+        var N = 18, T = SIZE / N, ST = px / N, centre = SIZE / 2;
+        var tiles = [];
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var hx = c * T, hy = r * T;
+          var ang = Math.atan2(hy + T / 2 - centre, hx + T / 2 - centre) + (Math.random() - 0.5) * 0.6;
+          var dist = SIZE * (0.7 + Math.random() * 0.4);
+          tiles.push({
+            c: c, r: r, hx: hx, hy: hy,
+            sx: hx + Math.cos(ang) * dist, sy: hy + Math.sin(ang) * dist,
+            spin: (Math.random() - 0.5) * Math.PI * 1.6,
+            delay: Math.random() * 110,
+            dur: 360 + Math.random() * 120,
+          });
+        }
+        var LAND = 110 + 480, RING = 420;
+        var begin = performance.now();
+        (function tick(now) {
+          var t = (now - begin) * SPEED;
+          ctx.clearRect(-pad, -pad, W, W);
+          if (t < LAND) {
+            tiles.forEach(function (p) {
+              var f = clamp01((t - p.delay) / p.dur);
+              if (f <= 0) return;
+              var e = easeOutCubic(f);
+              ctx.save();
+              ctx.globalAlpha = Math.min(1, f * 2.2);
+              ctx.translate(p.sx + (p.hx - p.sx) * e + T / 2, p.sy + (p.hy - p.sy) * e + T / 2);
+              ctx.rotate(p.spin * (1 - e));
+              ctx.drawImage(img, p.c * ST, p.r * ST, ST, ST, -T / 2, -T / 2, T, T);
+              ctx.restore();
+            });
+          } else {
+            logo.style.transition = 'none';
+            reveal();
+            var f = clamp01((t - LAND) / RING), e = easeOutCubic(f);
+            ctx.strokeStyle = 'rgba(175,252,65,' + (0.85 * (1 - f)).toFixed(2) + ')';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#AFFC41';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(centre, centre, SIZE * (0.55 + 0.75 * e), 0, Math.PI * 2);
+            ctx.stroke();
+            if (f >= 1) { canvas.remove(); logo.style.transition = ''; return; }
+          }
+          requestAnimationFrame(tick);
+        })(begin);
+      });
+    };
+
+    // A cloud of particles swirls in from around the mark and settles into it,
+    // 3x3 dots per cell, each in its cell's colour; then the crisp SVG takes
+    // over and the dots fade.
+    var particles = function (data) {
+      var PAD = SIZE * 0.6;
+      var made = makeCanvas(PAD, false);
+      if (!made) return reveal();
+      var canvas = made.canvas, ctx = made.ctx;
+      var SUB = 3, DOT = CELL / SUB, FLY_MS = 1100, SPREAD_MS = 450, FADE_MS = 450;
+      var C = SIZE / 2;
+      var dots = [];
+      for (var r = 0; r < CELLS; r++) for (var c = 0; c < CELLS; c++) {
+        var q = (r * CELLS + c) * 4;
+        if (!solidAt(data, q)) continue;
+        var rgb = 'rgb(' + data[q] + ' ' + data[q + 1] + ' ' + data[q + 2] + ')';
+        for (var sy = 0; sy < SUB; sy++) for (var sx = 0; sx < SUB; sx++) {
+          var tx = c * CELL + (sx + .5) * DOT, ty = r * CELL + (sy + .5) * DOT;
+          dots.push({
+            tx: tx, ty: ty, rgb: rgb,
+            a0: Math.atan2(ty - C, tx - C) + (Math.random() - .5) * 2,
+            r0: SIZE * (.55 + Math.random() * .6),
+            spin: (Math.random() < .5 ? -1 : 1) * (1.5 + Math.random() * 2),
+            at: Math.random() * SPREAD_MS,
+          });
+        }
+      }
+      var END = SPREAD_MS + FLY_MS;
+      var begin = performance.now();
+      var revealed = null;
+      (function tick(now) {
+        var t = (now - begin) * SPEED;
+        ctx.clearRect(-PAD, -PAD, SIZE + PAD * 2, SIZE + PAD * 2);
+        dots.forEach(function (p) {
+          var f = clamp01((t - p.at) / FLY_MS);
+          if (f <= 0) return;
+          var e = easeOutCubic(f);
+          // Spiral in: radius and angle offset both shrink to the target.
+          var ang = p.a0 + p.spin * (1 - e), rad = p.r0 * (1 - e);
+          ctx.globalAlpha = Math.min(1, f * 3);
+          ctx.fillStyle = p.rgb;
+          var d = DOT * (.5 + .4 * e);
+          ctx.fillRect(p.tx + Math.cos(ang) * rad - d / 2, p.ty + Math.sin(ang) * rad - d / 2, d, d);
+        });
+        ctx.globalAlpha = 1;
+        if (revealed === null && t >= END) { revealed = t; reveal(); }
+        if (revealed !== null) {
+          var f = clamp01((t - revealed) / FADE_MS);
+          canvas.style.opacity = String(1 - f);
+          if (f >= 1) return canvas.remove();
+        }
+        requestAnimationFrame(tick);
+      })(begin);
+    };
+
+    var pick = Math.random() * 3 | 0;
+    if (pick === 0) sample(rain);
+    else if (pick === 1) implode();
+    else sample(particles);
+  })();
   /* ---------- 1 + 2. Noisy ticks filter into the price line; nodes register as fills ---------- */
 
   var src = document.getElementById('waveSrc');
