@@ -1,0 +1,32 @@
+---
+import { site } from '~/data/site';
+---
+<header style="position: relative; z-index: 2;">
+  <nav class="rt-nav" aria-label="Main" style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;">
+    <a class="fx-logo" href="#top" aria-label="R Trading — home" style="display: flex; align-items: center; text-decoration: none;">
+      <svg class="fx-logo-svg" role="img" aria-label="R Trading" width="84" height="84" viewBox="14 14 172 172"><defs><linearGradient id="nvg7w" gradientUnits="userSpaceOnUse" x1="14" y1="100" x2="186" y2="100"><stop offset="0.00" stop-color="#AFFC41"></stop><stop offset="0.33" stop-color="#7AF04E"></stop><stop offset="0.67" stop-color="#2ED85C"></stop><stop offset="1.00" stop-color="#12B06A"></stop></linearGradient></defs><rect x="14" y="14" width="172" height="172" rx="20" fill="url(#nvg7w)"></rect><path fill-rule="evenodd" d="M126.0 120.6L127.2 120.2L128.0 118.9L133.0 106.5L133.0 105.0L131.6 104.5L113.2 104.5L109.9 103.6L106.8 100.1L101.4 89.1L103.1 88.4L127.2 88.1L133.9 86.1L139.2 82.6L143.2 78.4L146.5 73.0L159.0 42.0L159.0 40.5L157.6 40.0L76.1 40.0L73.0 40.4L67.0 54.3L66.9 55.4L67.6 56.0L133.8 56.1L135.0 56.5L135.2 57.7L130.5 68.4L128.0 70.9L125.1 72.1L61.7 72.3L60.0 72.6L58.7 74.8L42.5 115.0L41.0 118.9L41.0 120.2L42.4 120.7L55.9 120.7L57.7 120.2L70.3 89.4L72.0 88.4L80.7 88.4L82.0 88.6L83.1 89.8L94.2 110.0L97.0 113.4L100.9 116.7L105.8 119.3L109.5 120.3Z" fill="#070D1A"></path><text x="100" y="151.7" text-anchor="middle" font-family="&quot;Michroma&quot;, sans-serif" font-weight="400" stroke="#070D1A" stroke-width="0.9" stroke-linejoin="round" paint-order="stroke" font-style="normal" font-size="12.5" textLength="118" lengthAdjust="spacing" fill="#070D1A">TRADING</text></svg>
+    </a>
+    <button class="rt-nav__toggle" type="button" aria-expanded="false" aria-controls="rt-nav-links" aria-label="Open menu">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+    </button>
+    <ul class="rt-nav__links" id="rt-nav-links">
+      {site.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.rt-nav');
+  const toggle = nav?.querySelector<HTMLButtonElement>('.rt-nav__toggle');
+  if (nav && toggle) {
+    const setOpen = (open: boolean) => {
+      nav.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+    nav.querySelectorAll('.rt-nav__links a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    document.addEventListener('click', (e) => { if (!nav.contains(e.target as Node)) setOpen(false); });
+  }
+</script>

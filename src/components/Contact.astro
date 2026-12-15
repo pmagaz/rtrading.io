@@ -1,0 +1,25 @@
+<!-- CTA band -->
+<section id="contact" style="max-width: 1240px; margin: 0 auto; padding: 96px 24px;">
+  <div style="background: linear-gradient(90deg, #AFFC41 0%, #7AF04E 40%, #2ED85C 72%, #12B06A 100%); color: #070D1A; border-radius: 28px; padding: 56px 48px; display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px;">
+      <h2 style="margin: 0; font-size: clamp(30px, 3.6vw, 48px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.04;">Trade with discipline. Scale with technology.</h2>
+    </div>
+    <!-- Netlify Forms: detected from this static markup at deploy time; works without JS -->
+    <form class="rt-form" name="contact" method="post" action="/?sent=1#contact" data-netlify="true" data-netlify-honeypot="bot-field">
+      <!-- Required by Netlify when the submit is sent with fetch -->
+      <input type="hidden" name="form-name" value="contact">
+      <p class="rt-form__honeypot">
+        <label>Do not fill this in <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+      </p>
+      <div class="rt-form__row">
+        <label>Name<input name="name" type="text" autocomplete="name" placeholder="Your name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@company.com" required></label>
+      </div>
+      <label>Message<textarea name="message" placeholder="Partnerships, capital, careers…" required></textarea></label>
+      <button type="submit">Get in touch</button>
+      <p class="rt-form__status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<script src="../scripts/contact.js"></script>
