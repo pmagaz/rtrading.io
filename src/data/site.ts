@@ -12,9 +12,16 @@ export interface NavItem {
 
 export const site = {
   name: 'R Trading',
-  title: 'R Trading — Discretionary and algorithmic trading',
+  title: 'R Trading | Proprietary Trading Firm: Discretionary & Systematic',
   description:
-    'R Trading — discretionary and algorithmic trading across index futures, metals and currencies.',
+    "R Trading is a proprietary trading firm. Skilled traders in the world's most liquid markets, combining experienced judgement with technology built in house.",
+  keywords: [
+    'proprietary trading firm', 'discretionary trading', 'systematic trading', 'trading technology',
+    'index futures', 'metals', 'currencies', 'ES', 'NQ', 'gold', 'silver', 'EUR/USD', 'GBP/USD', 'USD/JPY',
+    'risk management', 'backtesting', 'order execution',
+  ],
+  ogImage: '/og-image.png',
+  ogImageAlt: 'R Trading: Precision in every position. Proprietary trading firm in index futures, metals and currencies.',
   nav: [
     { label: 'About us', href: '#about' },
     { label: 'Technology', href: '#technology' },
