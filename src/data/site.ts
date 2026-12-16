@@ -17,7 +17,7 @@ export const site = {
     "R Trading is a proprietary trading firm. Skilled traders in the world's most liquid markets, combining experienced judgement with technology built in house.",
   keywords: [
     'proprietary trading firm', 'discretionary trading', 'systematic trading', 'trading technology',
-    'index futures', 'metals', 'currencies', 'ES', 'NQ', 'gold', 'silver', 'EUR/USD', 'GBP/USD', 'USD/JPY',
+    'index futures', 'metals', 'currencies', 'NQ', 'gold', 'silver', 'EUR/USD', 'GBP/USD', 'USD/JPY',
     'risk management', 'backtesting', 'order execution',
   ],
   ogImage: '/og-image.png',
@@ -50,7 +50,7 @@ export interface Section {
 }
 
 /** Instruments shown in the scrolling strip under About us. */
-export const markets: string[] = ['ES', 'NQ', 'GC', 'SI', 'EUR/USD', 'GBP/USD', 'USD/JPY'];
+export const markets: string[] = ['NQ', 'GC', 'SI', 'EUR/USD', 'GBP/USD', 'USD/JPY'];
 
 export const sections: Section[] = [
   {

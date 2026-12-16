@@ -243,3 +243,8 @@ html { scroll-behavior: smooth; }
   .rt-section__inner { padding: 0 16px; }
   .rt-section__intro { font-size: 18px; }
 }
+
+/* Mobile: keep the hero button clear of the chart labels in the background. */
+@media (max-width: 760px) {
+  .hero-cta { margin-top: 190px; }
+}
