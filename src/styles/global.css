@@ -1,5 +1,5 @@
 body{margin:0;background:#070D1A}
-h1,h2,h3{font-family:'Syne',system-ui,sans-serif}
+h1,h2,h3{font-family:'Outfit',system-ui,sans-serif}
 a{color:#EEF2F8}a:hover{color:#AFFC41}
 
 /* ---------- Load sequence ---------- */
@@ -207,7 +207,7 @@ html { scroll-behavior: smooth; }
 }
 .rt-rule:hover::after { transform: scaleX(1); }
 .rt-rule__n {
-  font-family: 'Syne', system-ui, sans-serif; font-size: 80px; font-weight: 700; line-height: 0.9; letter-spacing: -0.04em;
+  font-family: 'Outfit', system-ui, sans-serif; font-size: 80px; font-weight: 700; line-height: 0.9; letter-spacing: -0.04em;
   color: transparent; -webkit-text-stroke: 1px rgba(122,240,78,0.55);
   transition: color 300ms ease;
 }
