@@ -246,5 +246,7 @@ html { scroll-behavior: smooth; }
 
 /* Mobile: keep the hero button clear of the chart labels in the background. */
 @media (max-width: 760px) {
-  .hero-cta { margin-top: 190px; }
+  .hero-copy { padding-bottom: 56px !important; }
+  #hero-art { transform: translateY(32px); }
+  .hero-cta { margin-top: auto; }
 }
