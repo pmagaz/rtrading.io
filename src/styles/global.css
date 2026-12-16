@@ -250,3 +250,4 @@ html { scroll-behavior: smooth; }
   #hero-art { transform: translateY(32px); }
   .hero-cta { margin-top: auto; }
 }
+.hero-btn:hover { background: #0B1428 !important; }
