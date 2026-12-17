@@ -1,7 +1,7 @@
 /** Slogans under the home title; one is picked at random on each visit. */
 export const heroSlogans: string[] = [
   'Experience brings conviction. Technology brings discipline.',
-  'Conviction built on experience. Discipline built in house.',
+  'Conviction built on experience. Discipline built on technology.',
   'Experience for conviction. Technology for discipline.',
 ];
 
@@ -12,16 +12,15 @@ export interface NavItem {
 
 export const site = {
   name: 'R Trading',
-  title: 'R Trading | Proprietary Trading Firm: Discretionary & Systematic',
+  title: 'R Trading | Proprietary Trading Firm',
   description:
-    "R Trading is a proprietary trading firm. Skilled traders in the world's most liquid markets, combining experienced judgement with technology built in house.",
+    'R Trading is a proprietary trading firm. We trade global futures and currency markets, combining market experience with technology we build ourselves.',
   keywords: [
-    'proprietary trading firm', 'discretionary trading', 'systematic trading', 'trading technology',
-    'index futures', 'metals', 'currencies', 'NQ', 'gold', 'silver', 'EUR/USD', 'GBP/USD', 'USD/JPY',
-    'risk management', 'backtesting', 'order execution',
+    'proprietary trading firm', 'trading technology', 'futures',
+    'equity index futures', 'precious metals', 'currencies', 'risk management', 'research',
   ],
   ogImage: '/og-image.png',
-  ogImageAlt: 'R Trading: Precision in every position. Proprietary trading firm in index futures, metals and currencies.',
+  ogImageAlt: 'R Trading: Precision in every position. Proprietary trading firm in global futures and currency markets.',
   nav: [
     { label: 'About us', href: '#about' },
     { label: 'Technology', href: '#technology' },
@@ -59,21 +58,11 @@ export const sections: Section[] = [
     eyebrow: 'About us',
     heading: 'Judgement, engineered.',
     intro:
-      "R Trading is a proprietary trading firm. A selective team of highly skilled traders works in the world's most liquid markets, combining experienced judgement with technology built in house.",
+      'R Trading is a proprietary trading firm. We trade global futures and currency markets, where experience in reading the market meets technology we design and build ourselves. Each informs the other, and both answer to the same discipline.',
     points: [
-      {
-        tag: 'Discretionary', title: 'Traders',
-        text: 'Experienced traders reading market structure, context and flow. Conviction comes from preparation, not from noise.',
-      },
-      {
-        tag: 'Systematic',
-        title: 'Technology',
-        text: 'Our own tools turn research into rules and rules into execution, so every idea is tested before it trades.',
-      },
-      {
-        tag: 'Liquid only', title: 'Markets',
-        text: 'Index futures, metals and currencies. Liquid, regulated, electronic markets only.',
-      },
+      { title: 'Markets', text: 'Equity index futures, precious metals and major currency pairs. We focus on deep, regulated, electronic markets where liquidity is reliable and prices are transparent.' },
+      { title: 'Research', text: 'Every idea starts as a question about how markets behave. It is studied, measured and challenged before it ever reaches a live market, and reviewed again once it does.' },
+      { title: 'Technology', text: 'Our own platform connects every stage of the work, from market data and research to execution and risk. It gives our traders the same tools, the same information and the same standards.' },
     ],
   },
   {
@@ -82,13 +71,13 @@ export const sections: Section[] = [
     eyebrow: 'Technology',
     heading: 'From idea to fill.',
     intro:
-      'Our proprietary platform, from market data to order execution. We build the tools we trade with, so we understand every step between an idea and a filled order.',
+      'We build the tools we trade with. Research, execution and risk run on a single platform that we design, develop and maintain ourselves, so we understand every step between an idea and a filled order and can improve any of them.',
     numbered: true,
     points: [
-      { tag: 'Backtest', title: 'Research', text: 'Ideas are tested on years of market data before they reach a live market.' },
-      { tag: 'Order', title: 'Execution', text: 'Orders are placed and managed automatically, with stops and targets set from the first fill.' },
-      { tag: 'Size', title: 'Risk', text: 'Every position is sized and monitored in real time.' },
-      { tag: 'Journal', title: 'Review', text: 'Every trade is recorded and reviewed. What we learn goes back into the next one.' },
+      { tag: 'Data', title: 'Research', text: 'Ideas are tested against years of market history and a wide range of conditions before they are trusted with capital.' },
+      { tag: 'Routing', title: 'Execution', text: 'Orders are routed and managed by our own systems, consistently and without hesitation, at any hour the markets are open.' },
+      { tag: 'Exposure', title: 'Risk', text: 'Exposure is measured and controlled at every moment, at the level of each position and across the firm as a whole.' },
+      { tag: 'Feedback', title: 'Review', text: 'Every result is recorded and examined. What we learn feeds back into our research, our tools and our decisions.' },
     ],
   },
   {
@@ -96,14 +85,11 @@ export const sections: Section[] = [
     layout: 'rules',
     eyebrow: 'Principles',
     heading: 'Rules before results.',
-    intro: 'Three rules every trade follows, whoever or whatever places it.',
+    intro: 'Markets change. The way we work does not. Three principles guide every decision we make, whoever or whatever makes it.',
     points: [
-      { tag: 'Stop defined', title: 'Risk first', text: 'Losses are defined before entry. No position without a stop.' },
-      {
-        tag: 'Same standard', title: 'Process over prediction',
-        text: 'Rules, records and reviews. The same standard for every trader and every strategy.',
-      },
-      { tag: 'Quiet', title: 'Discretion', text: 'We work quietly, and we keep it that way.' },
+      { title: 'Discipline', text: 'Risk is defined before every decision, never after. Protecting capital comes before any opportunity, however strong it looks.' },
+      { title: 'Rigour', text: 'One standard for every trade and every strategy. Decisions rest on evidence and process, and every outcome is reviewed, good or bad.' },
+      { title: 'Discretion', text: 'We work quietly and let our results speak inside the firm. What we build and how we trade stays with us.' },
     ],
   },
 ];
