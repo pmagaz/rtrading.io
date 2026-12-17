@@ -1,5 +1,9 @@
 // Reveal sections and their parts as they scroll into view.
 (function () {
+  // Background line drift (SMIL) only runs when motion is allowed.
+  if (!document.documentElement.classList.contains('anim')) {
+    document.querySelectorAll('svg.rt-bg').forEach(function (svg) { if (svg.pauseAnimations) svg.pauseAnimations(); });
+  }
   var targets = document.querySelectorAll('.rt-section, .rv, .rt-pipe');
   if (!document.documentElement.classList.contains('anim') || !('IntersectionObserver' in window)) {
     targets.forEach(function (el) { el.classList.add('is-in'); });

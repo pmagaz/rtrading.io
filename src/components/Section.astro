@@ -1,6 +1,5 @@
 ---
 import type { Section } from '~/data/site';
-import { markets } from '~/data/site';
 
 interface Props {
   section: Section;
@@ -12,6 +11,32 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
 const index = { pillars: '01', pipeline: '02', rules: '03' }[section.layout];
 
 // Small line icons for the About us pillars, by position.
+// About us background: lines fan out from one point to the right edge, like a
+// spread of trajectories, and the fan slowly opens and closes.
+const FAN = { ox: 140, oy: 770, ex: 1540, ey: 360 };
+const fanPath = (k: number, spread: number) => {
+  const y = FAN.ey + k * spread;
+  return `M${FAN.ox} ${FAN.oy} C 520 ${FAN.oy - 10}, 860 ${y + 90 + k * spread * 0.4}, ${FAN.ex} ${y}`;
+};
+// Principles background: orbits around a glowing centre, seen at a tilt, with a
+// few planets travelling slowly along them.
+const ORBIT_TILT = 0.38;
+const orbitPath = (rx: number) => {
+  const ry = rx * ORBIT_TILT;
+  return `M${rx} 0 A ${rx} ${ry} 0 1 1 ${-rx} 0 A ${rx} ${ry} 0 1 1 ${rx} 0 Z`;
+};
+const orbits = [
+  { rx: 70, planet: 4, dur: 40, at: 0.1 },
+  { rx: 125 },
+  { rx: 190, planet: 5, dur: 70, at: 0.55 },
+  { rx: 265 },
+  { rx: 350, planet: 4.5, dur: 110, at: 0.3 },
+  { rx: 445 },
+  { rx: 550, planet: 6, dur: 160, at: 0.8 },
+  { rx: 665 },
+];
+const fanLines = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+
 const pillarIcons = [
   // candles
   '<path d="M6 4v4M6 16v4M18 2v5M18 15v7"/><rect x="3.5" y="8" width="5" height="8" rx="1"/><rect x="15.5" y="7" width="5" height="8" rx="1"/>',
@@ -30,91 +55,113 @@ const pillarIcons = [
         <circle cx="2" cy="2" r="1" fill="#EEF2F8" fill-opacity="0.07"></circle>
       </pattern>
       <linearGradient id={`${id}-fade`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#070D1A" stop-opacity="1"></stop>
-        <stop offset="0.16" stop-color="#070D1A" stop-opacity="0"></stop>
-        <stop offset="0.84" stop-color="#070D1A" stop-opacity="0"></stop>
-        <stop offset="1" stop-color="#070D1A" stop-opacity="1"></stop>
+        <stop offset="0" stop-color="#090F1E" stop-opacity="1"></stop>
+        <stop offset="0.16" stop-color="#090F1E" stop-opacity="0"></stop>
+        <stop offset="0.84" stop-color="#090F1E" stop-opacity="0"></stop>
+        <stop offset="1" stop-color="#090F1E" stop-opacity="1"></stop>
       </linearGradient>
       <linearGradient id={`${id}-line`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1440" y2="0">
         <stop offset="0" stop-color="#7AF04E" stop-opacity="0"></stop>
         <stop offset="0.4" stop-color="#7AF04E" stop-opacity="0.9"></stop>
         <stop offset="1" stop-color="#2ED85C" stop-opacity="0.7"></stop>
       </linearGradient>
+          <radialGradient id={`${id}-sun`}>
+            <stop offset="0" stop-color="#AFFC41" stop-opacity="0.35"></stop>
+            <stop offset="0.35" stop-color="#7AF04E" stop-opacity="0.12"></stop>
+            <stop offset="1" stop-color="#7AF04E" stop-opacity="0"></stop>
+          </radialGradient>
       {section.layout === 'pillars' && (
         <>
-          <radialGradient id={`${id}-glowA`} cx="0.86" cy="0.2" r="0.55">
+          <!-- main glow, centred on the fan's starting point -->
+          <radialGradient id={`${id}-glowA`}>
             <stop offset="0" stop-color="#7AF04E" stop-opacity="0.22"></stop>
             <stop offset="0.5" stop-color="#0F3A2A" stop-opacity="0.18"></stop>
-            <stop offset="1" stop-color="#070D1A" stop-opacity="0"></stop>
+            <stop offset="1" stop-color="#090F1E" stop-opacity="0"></stop>
           </radialGradient>
-          <radialGradient id={`${id}-glowB`} cx="0.05" cy="0.9" r="0.5">
+          <radialGradient id={`${id}-glowB`} cx="0.05" cy="0.9" r="0.4512">
             <stop offset="0" stop-color="#12B06A" stop-opacity="0.16"></stop>
-            <stop offset="1" stop-color="#070D1A" stop-opacity="0"></stop>
+            <stop offset="1" stop-color="#090F1E" stop-opacity="0"></stop>
           </radialGradient>
-          <path id={`${id}-ribbon`} d="M-80 760 C 240 800, 440 640, 740 680 S 1180 560, 1540 420"></path>
         </>
       )}
       {section.layout === 'pipeline' && (
         <>
-          <radialGradient id={`${id}-glowA`} cx="0.5" cy="0.62" r="0.6">
+          <radialGradient id={`${id}-glowA`} cx="0.5" cy="0.62" r="0.5415">
             <stop offset="0" stop-color="#2ED85C" stop-opacity="0.2"></stop>
             <stop offset="0.5" stop-color="#0F3A2A" stop-opacity="0.16"></stop>
-            <stop offset="1" stop-color="#070D1A" stop-opacity="0"></stop>
+            <stop offset="1" stop-color="#090F1E" stop-opacity="0"></stop>
           </radialGradient>
-          <radialGradient id={`${id}-glowB`} cx="1" cy="0.05" r="0.45">
+          <radialGradient id={`${id}-glowB`} cx="1" cy="0.05" r="0.4061">
             <stop offset="0" stop-color="#AFFC41" stop-opacity="0.10"></stop>
-            <stop offset="1" stop-color="#070D1A" stop-opacity="0"></stop>
+            <stop offset="1" stop-color="#090F1E" stop-opacity="0"></stop>
           </radialGradient>
-          <path id={`${id}-ribbon`} d="M-80 890 C 380 880, 640 860, 900 838 S 1260 780, 1540 730"></path>
         </>
       )}
       {section.layout === 'rules' && (
         <>
-          <radialGradient id={`${id}-glowA`} cx="0.12" cy="0.55" r="0.55">
+          <radialGradient id={`${id}-glowA`} cx="0.12" cy="0.55" r="0.35">
             <stop offset="0" stop-color="#7AF04E" stop-opacity="0.18"></stop>
             <stop offset="0.5" stop-color="#0F3A2A" stop-opacity="0.14"></stop>
-            <stop offset="1" stop-color="#070D1A" stop-opacity="0"></stop>
+            <stop offset="1" stop-color="#090F1E" stop-opacity="0"></stop>
           </radialGradient>
-          <radialGradient id={`${id}-glowB`} cx="0.92" cy="0.5" r="0.4">
+          <radialGradient id={`${id}-glowB`} cx="0.92" cy="0.5" r="0.361">
             <stop offset="0" stop-color="#12B06A" stop-opacity="0.12"></stop>
-            <stop offset="1" stop-color="#070D1A" stop-opacity="0"></stop>
+            <stop offset="1" stop-color="#090F1E" stop-opacity="0"></stop>
           </radialGradient>
-          <!-- one organic contour, repeated at growing scale like a topographic map -->
-          <path id={`${id}-contour`} d="M0 -60 C 48 -64, 86 -30, 80 12 S 40 74, -6 66 S -84 36, -78 -8 S -44 -58, 0 -60 Z"></path>
         </>
       )}
     </defs>
     <rect width="1440" height="900" fill={`url(#${id}-dots)`}></rect>
-    <rect width="1440" height="900" fill={`url(#${id}-glowA)`}></rect>
+    {section.layout !== 'pillars' && <rect width="1440" height="900" fill={`url(#${id}-glowA)`}></rect>}
     <rect width="1440" height="900" fill={`url(#${id}-glowB)`}></rect>
 
-    {section.layout !== 'rules' && (
-      <g class="rt-bg__lines" fill="none" stroke={`url(#${id}-line)`} stroke-linecap="round">
-        {(section.layout === 'pipeline' ? [-1, 0, 1, 2, 3, 4, 5, 6] : [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]).map((k) => (
-          <use
-            href={`#${id}-ribbon`}
-            transform={`translate(0,${k * 24})`}
-            stroke-width={k === 0 ? (section.layout === 'pipeline' ? 2.5 : 1.4) : 1}
-            opacity={k === 0 ? (section.layout === 'pipeline' ? 0.7 : 0.55) : Math.max(0.05, 0.32 - Math.abs(k) * 0.05)}
-          ></use>
-        ))}
-      </g>
-    )}
-
-    {section.layout === 'pipeline' && (
-      <g fill="#7AF04E">
-        <circle cx="900" cy="838" r="16" opacity="0.14"></circle>
-        <circle cx="900" cy="838" r="4.5"></circle>
-        <circle cx="1300" cy="772" r="20" opacity="0.14"></circle>
-        <circle cx="1300" cy="772" r="5.5"></circle>
+    {section.layout === 'pillars' && (
+      <g class="rt-bg__lines rt-art rt-art--fan" fill="none" stroke={`url(#${id}-line)`} stroke-linecap="round">
+        <ellipse cx={FAN.ox} cy={FAN.oy} rx="500" ry="320" fill={`url(#${id}-glowA)`} stroke="none"></ellipse>
+        {fanLines.map((k) => {
+          const shut = fanPath(k, 30), open = fanPath(k, 46);
+          return (
+            <path
+              d={shut}
+              stroke-width={k === 0 ? 1.4 : 1}
+              opacity={k === 0 ? 0.55 : Math.max(0.06, 0.34 - Math.abs(k) * 0.05)}
+            >
+              <animate
+                attributeName="d"
+                values={`${shut}; ${open}; ${shut}`}
+                keyTimes="0; 0.5; 1"
+                calcMode="spline"
+                keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"
+                dur="18s"
+                begin={`${Math.abs(k) * -0.5}s`}
+                repeatCount="indefinite"
+              ></animate>
+            </path>
+          );
+        })}
+        <circle cx={FAN.ox} cy={FAN.oy} r="14" fill="#7AF04E" opacity="0.12" stroke="none"></circle>
+        <circle cx={FAN.ox} cy={FAN.oy} r="3.5" fill="#7AF04E" stroke="none"></circle>
       </g>
     )}
 
     {section.layout === 'rules' && (
-      <g class="rt-bg__lines" fill="none" stroke="#3E8A55" transform="translate(1180,470) rotate(-14)">
-        {[1.0, 1.6, 2.3, 3.1, 4.0, 5.0, 6.1, 7.3, 8.6].map((s, i) => (
-          <use href={`#${id}-contour`} transform={`scale(${s})`} stroke-width={1 / s} opacity={Math.max(0.06, 0.34 - i * 0.03)}></use>
+      <g class="rt-bg__lines rt-art rt-art--orbits">
+      <g transform="translate(1100,470) rotate(-14)">
+        <circle r="120" fill={`url(#${id}-sun)`}></circle>
+        <circle r="5" fill="#AFFC41"></circle>
+        {orbits.map((o, i) => (
+          <g>
+            <path d={orbitPath(o.rx)} fill="none" stroke="#3E8A55" stroke-width="1" opacity={Math.max(0.08, 0.36 - i * 0.04)}></path>
+            {o.planet && (
+              <g>
+                <circle r={o.planet * 3.2} fill="#7AF04E" opacity="0.15"></circle>
+                <circle r={o.planet} fill="#7AF04E"></circle>
+                <animateMotion path={orbitPath(o.rx)} dur={`${o.dur}s`} begin={`${-o.dur * o.at}s`} repeatCount="indefinite"></animateMotion>
+              </g>
+            )}
+          </g>
         ))}
+      </g>
       </g>
     )}
 
@@ -172,15 +219,4 @@ const pillarIcons = [
     )}
   </div>
 
-  {section.layout === 'pillars' && (
-    <div class="rt-marquee rv" style="--d: 500ms" aria-label="Markets we trade">
-      <div class="rt-marquee__track">
-        {[0, 1].map((copy) => (
-          <ul aria-hidden={copy === 1 ? 'true' : undefined}>
-            {[...markets, ...markets].map((m) => <li>{m}</li>)}
-          </ul>
-        ))}
-      </div>
-    </div>
-  )}
 </section>

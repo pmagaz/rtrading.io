@@ -48,9 +48,6 @@ export interface Section {
   layout: 'pillars' | 'pipeline' | 'rules';
 }
 
-/** Instruments shown in the scrolling strip under About us. */
-export const markets: string[] = ['NQ', 'GC', 'SI', 'EUR/USD', 'GBP/USD', 'USD/JPY'];
-
 export const sections: Section[] = [
   {
     id: 'about',

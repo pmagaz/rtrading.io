@@ -1,4 +1,4 @@
-body{margin:0;background:#070D1A}
+body{margin:0;background:#090F1E}
 h1,h2,h3{font-family:'Outfit',system-ui,sans-serif}
 a{color:#EEF2F8}a:hover{color:#AFFC41}
 
@@ -154,20 +154,6 @@ html { scroll-behavior: smooth; }
 .rt-pillar h3 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
 .rt-pillar p { margin: 0; font-size: 17px; line-height: 1.6; color: #A9B5CB; max-width: 340px; }
 
-.rt-marquee {
-  margin-top: clamp(48px, 7vh, 80px); overflow: hidden;
-  border-top: 1px solid rgba(238,242,248,0.08); border-bottom: 1px solid rgba(238,242,248,0.08);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-.rt-marquee__track { display: flex; width: max-content; animation: rt-marquee 48s linear infinite; }
-.rt-marquee ul { display: flex; margin: 0; padding: 0; list-style: none; }
-.rt-marquee li {
-  display: flex; align-items: center; gap: 48px; padding: 22px 0 22px 48px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; letter-spacing: 0.18em; color: #C9D3E4;
-}
-.rt-marquee li::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #7AF04E; box-shadow: 0 0 12px #7AF04E; }
-@keyframes rt-marquee { to { transform: translateX(-50%); } }
 
 /* Technology: four steps on a rail, each a fill on the line */
 .rt-pipe {
@@ -221,7 +207,6 @@ html { scroll-behavior: smooth; }
 .anim .rv.is-in { opacity: 1; transform: none; }
 .anim .rt-bg__lines { opacity: 0; transition: opacity 1600ms ease 200ms; }
 .anim .rt-section.is-in .rt-bg__lines { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .rt-marquee__track { animation: none; } }
 
 @media (max-width: 960px) {
   .rt-section__head { grid-template-columns: 1fr; gap: 28px; }
@@ -244,9 +229,16 @@ html { scroll-behavior: smooth; }
   .rt-section__intro { font-size: 18px; }
 }
 
+/* Mobile: the section art is drawn for a wide screen; on a tall one, scale it
+   down around its focal point and bring that point into view. */
+@media (max-width: 760px) {
+  .rt-art--fan    { transform-origin: 140px 770px; transform: translate(400px, -60px) scale(0.45); }
+  .rt-art--orbits { transform-origin: 1100px 470px; transform: translate(-380px, 0) scale(0.6); }
+}
+
 /* Mobile: keep the hero button clear of the chart labels in the background. */
 @media (max-width: 760px) {
-  .hero-copy { padding-bottom: 56px !important; }
+  .hero-copy { padding-bottom: 72px !important; }
   #hero-art { transform: translateY(32px); }
   .hero-cta { margin-top: auto; }
 }

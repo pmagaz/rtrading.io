@@ -369,6 +369,9 @@
   });
 
   var END = START + REVEAL + SETTLE * 5;
+  var breathing = false;
+  // Volatility bands start wide and tighten onto the line.
+  var tighten = function (t) { return 1 + 1.4 * (1 - easeOutCubic(clamp01((t - START) / (REVEAL + 500)))); };
   waveGroup.classList.add('is-live');
 
   function frame(now) {
@@ -394,8 +397,10 @@
     live.setAttribute('d', d || 'M0 0');
 
     // Volatility bands start wide and tighten onto the line.
-    var spread = 1 + 1.4 * (1 - easeOutCubic(clamp01((t - START) / (REVEAL + 500))));
-    bands.forEach(function (band) {
+    var spread = tighten(t);
+    // Breathing starts while the bands are still tightening, layered on top of it.
+    if (!breathing && t >= START + REVEAL * 0.8) { breathing = true; breathe(now); }
+    if (!breathing) bands.forEach(function (band) {
       band.setAttribute('transform', 'translate(0,' + (band.dataset.k * 28 * spread).toFixed(2) + ')');
     });
 
@@ -407,7 +412,7 @@
       if (fill.at === null && head >= fill.index) {
         fill.at = t;
         var text = fill.node.querySelector('.fx-label text');
-        fill.node.querySelector('.fx-label rect').setAttribute('width', (text.getComputedTextLength() + 20).toFixed(0));
+        fill.node.querySelector('.fx-label rect').setAttribute('width', (text.getComputedTextLength() + 11).toFixed(0));
         fill.node.classList.add('is-filled');
       }
       if (fill.at !== null) {
@@ -421,6 +426,33 @@
       live.setAttribute('d', smoothD);
       fills.forEach(function (fill) { fill.drop.setAttribute('y2', fill.dropTo); });
     }
+  }
+
+  // After the intro the bands breathe: they slowly widen and settle back onto
+  // the line, like the About us fan. Each starts from rest (no jump at the
+  // hand-over), and the outer bands trail the inner ones. Pauses off screen.
+  function breathe(start) {
+    var PERIOD = 14000, OPEN = 0.35, LAG = 200;
+    var visible = true;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) {
+        var was = visible;
+        visible = e[0].isIntersecting;
+        if (visible && !was) requestAnimationFrame(step);
+      }).observe(document.getElementById('hero-art'));
+    }
+    function step(now) {
+      if (!visible) return;
+      var t = now - start;
+      bands.forEach(function (band) {
+        var k = +band.dataset.k;
+        var tt = Math.max(0, t - Math.abs(k) * LAG);
+        var spread = tighten(now - t0) + OPEN * (1 - Math.cos(2 * Math.PI * tt / PERIOD)) / 2;
+        band.setAttribute('transform', 'translate(0,' + (k * 28 * spread).toFixed(2) + ')');
+      });
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
   requestAnimationFrame(frame);
 })();
